@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { About } from './components/About';
+import { AdminPage } from './components/AdminPage';
+import { ConsultationPage } from './components/ConsultationPage';
 import { Contact, EnquiryProjectType } from './components/Contact';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -9,11 +11,10 @@ import { ServicesPage } from './components/ServicesPage';
 import { ServicesRates } from './components/ServicesRates';
 import { ProjectCategory } from './data/projects';
 
+type ActivePage = 'home' | 'services' | 'consultation' | 'admin';
+
 export function App() {
-  const [activePage, setActivePage] = useState<'home' | 'services'>('home');
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(
-    null
-  );
+  const [activePage, setActivePage] = useState<ActivePage>('home');
   const [enquiryPrefill, setEnquiryPrefill] = useState<{
     projectType?: EnquiryProjectType;
     message?: string;
@@ -26,15 +27,8 @@ export function App() {
     }, 50);
   };
 
-  const handleOpenServicesPage = (serviceId?: string) => {
-    setSelectedServiceId(serviceId ?? null);
-    setActivePage('services');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleBackToHome = () => {
-    setActivePage('home');
-    setSelectedServiceId(null);
+  const navigateTo = (page: ActivePage) => {
+    setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -60,11 +54,18 @@ export function App() {
   if (activePage === 'services') {
     return (
       <ServicesPage
-        selectedServiceId={selectedServiceId}
-        onBack={handleBackToHome}
+        onBack={() => navigateTo('home')}
         onEnquireService={handleEnquireService}
       />
     );
+  }
+
+  if (activePage === 'consultation') {
+    return <ConsultationPage onBack={() => navigateTo('home')} />;
+  }
+
+  if (activePage === 'admin') {
+    return <AdminPage onBack={() => navigateTo('home')} />;
   }
 
   return (
@@ -75,15 +76,15 @@ export function App() {
         <About />
         <Projects onEnquireProject={handleEnquireProject} />
         <ServicesRates
-          onOpenServicesPage={handleOpenServicesPage}
-          onEnquireService={handleEnquireService}
+          onOpenServicesPage={() => navigateTo('services')}
+          onOpenConsultationPage={() => navigateTo('consultation')}
         />
         <Contact
           prefillProjectType={enquiryPrefill.projectType}
           prefillMessage={enquiryPrefill.message}
         />
       </main>
-      <Footer />
+      <Footer onOpenAdminPage={() => navigateTo('admin')} />
     </div>
   );
 }

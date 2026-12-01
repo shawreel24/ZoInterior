@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Copy, Info, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
+import { supabase } from '../lib/supabase';
 
 export type EnquiryProjectType = 'Residential' | 'Commercial' | 'Other';
 
@@ -31,7 +32,6 @@ type SubmitState =
   | { status: 'idle' }
   | { status: 'submitting' }
   | { status: 'success' }
-  | { status: 'unconfigured'; summary: string }
   | { status: 'error'; message: string };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,7 +54,6 @@ export function Contact({
   const [submitState, setSubmitState] = useState<SubmitState>({
     status: 'idle',
   });
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (prefillProjectType || prefillMessage) {
@@ -99,19 +98,6 @@ export function Contact({
     }
   };
 
-  const buildSummary = (data: FormValues) => {
-    const lines = [
-      `Name: ${data.fullName.trim()}`,
-      `Email: ${data.email.trim()}`,
-      data.phone.trim() ? `Phone: ${data.phone.trim()}` : null,
-      `Project Type: ${data.projectType}`,
-      `Location: ${data.location.trim()}`,
-      data.areaSqFt.trim() ? `Approximate Area: ${data.areaSqFt.trim()} sq.ft` : null,
-      `Requirements: ${data.message.trim()}`,
-    ].filter(Boolean);
-    return lines.join('\n');
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const validationErrors = validate(values);
@@ -122,55 +108,36 @@ export function Contact({
 
     setSubmitState({ status: 'submitting' });
 
-    if (!CONTACT_CONFIG.formEndpoint) {
+    const { error } = await supabase.from('enquiries').insert({
+      full_name: values.fullName.trim(),
+      email: values.email.trim(),
+      phone: values.phone.trim() || null,
+      project_type: values.projectType,
+      location: values.location.trim(),
+      area_sqft: values.areaSqFt.trim() || null,
+      message: values.message.trim(),
+      status: 'new',
+    });
+
+    if (error) {
       setSubmitState({
-        status: 'unconfigured',
-        summary: buildSummary(values),
+        status: 'error',
+        message:
+          'We could not submit your enquiry right now. Please try again shortly.',
       });
       return;
     }
 
-    try {
-      const response = await fetch(CONTACT_CONFIG.formEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(values),
-      });
-
-      if (!response.ok) {
-        throw new Error('Unable to send enquiry right now.');
-      }
-
-      setSubmitState({ status: 'success' });
-      setValues({
-        fullName: '',
-        email: '',
-        phone: '',
-        projectType: 'Residential',
-        location: '',
-        areaSqFt: '',
-        message: '',
-      });
-    } catch {
-      setSubmitState({
-        status: 'error',
-        message:
-          'We could not deliver your enquiry at the moment. Please try again later or reach out directly via the studio email.',
-      });
-    }
-  };
-
-  const handleCopySummary = async (summary: string) => {
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopied(false);
-    }
+    setSubmitState({ status: 'success' });
+    setValues({
+      fullName: '',
+      email: '',
+      phone: '',
+      projectType: 'Residential',
+      location: '',
+      areaSqFt: '',
+      message: '',
+    });
   };
 
   const inputBaseClass =
@@ -506,40 +473,6 @@ export function Contact({
                       Thank you for your enquiry. Your project details have been
                       submitted to ZO INTERIOR &amp; CO.
                     </p>
-                  </div>
-                )}
-
-                {submitState.status === 'unconfigured' && (
-                  <div
-                    role="status"
-                    className="bg-[#F2EFE9] border border-[#D8D0C5] p-4 text-sm text-[#4A453F] space-y-3"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#7A6F61]" />
-                      <p>
-                        Your enquiry details are validated, but online form
-                        delivery is not yet connected to a live email or backend
-                        service. Configure{' '}
-                        <code className="text-xs bg-[#EAE5DC] px-1.5 py-0.5">
-                          formEndpoint
-                        </code>{' '}
-                        in{' '}
-                        <code className="text-xs bg-[#EAE5DC] px-1.5 py-0.5">
-                          src/config/contact.ts
-                        </code>{' '}
-                        to enable live submissions.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopySummary(submitState.summary)}
-                      className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase text-[#22201E] border border-[#D8D0C5] bg-[#FAF9F6] hover:bg-[#EAE5DC] px-3.5 py-2 transition-colors cursor-pointer"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>
-                        {copied ? 'Enquiry Copied' : 'Copy Enquiry Details'}
-                      </span>
-                    </button>
                   </div>
                 )}
 
