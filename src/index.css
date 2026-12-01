@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-ivory: #F6F4EF;
+  --color-ivory-soft: #FAF9F6;
+  --color-sand: #EAE5DC;
+  --color-taupe: #D8D0C5;
+  --color-taupe-dark: #7A6F61;
+  --color-taupe-hover: #645A4E;
+  --color-charcoal: #22201E;
+  --color-muted: #5C5750;
+  --color-border-subtle: #E2DDD4;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Offset anchor scrolling for the sticky header */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
