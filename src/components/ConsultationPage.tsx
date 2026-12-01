@@ -127,7 +127,7 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
       amount: CONSULTATION_TOTAL_INR * 100,
       currency: PAYMENT_CONFIG.currency,
       name: 'ZO INTERIOR & CO.',
-      description: 'Site Visit & Consultation (incl. 2% Razorpay fee)',
+      description: 'Site Visit & Consultation (incl. 2% platform fee)',
       prefill: {
         name: fullName.trim(),
         email: email.trim(),
@@ -446,7 +446,7 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[#5C5750]">
-                  <span>Razorpay Gateway Fee (2%)</span>
+                  <span>Platform Fee (2%)</span>
                   <span className="font-medium text-[#22201E]">
                     ₹{CONSULTATION_GATEWAY_FEE_INR.toLocaleString('en-IN')}
                   </span>
@@ -466,7 +466,7 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
                 <ShieldCheck className="w-4 h-4 text-[#7A6F61] shrink-0 mt-0.5" />
                 <span>
                   Payments are processed securely via Razorpay. An additional 2%
-                  is included to cover the Razorpay transaction commission.
+                  platform fee is included.
                 </span>
               </div>
             </div>

@@ -178,7 +178,6 @@ export function AdminPage({ onBack }: AdminPageProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@zointerior.com"
                   className="w-full bg-[#F6F4EF] border border-[#D8D0C5] px-4 py-3 text-sm text-[#22201E] focus:outline-none focus:border-[#22201E]"
                 />
               </div>
@@ -196,7 +195,6 @@ export function AdminPage({ onBack }: AdminPageProps) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
                   className="w-full bg-[#F6F4EF] border border-[#D8D0C5] px-4 py-3 text-sm text-[#22201E] focus:outline-none focus:border-[#22201E]"
                 />
               </div>
