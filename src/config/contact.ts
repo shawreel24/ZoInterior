@@ -36,10 +36,10 @@ export const CONTACT_CONFIG: ContactConfig = {
   email: 'hello@zointerior.com',
   emailConfirmed: false,
 
-  // PLACEHOLDER — Unconfirmed. Replace with official Instagram handle and URL.
-  instagramHandle: '@zointerior.co',
-  instagramUrl: null,
-  instagramConfirmed: false,
+  // Verified studio Instagram account
+  instagramHandle: '@zo_interior.co',
+  instagramUrl: 'https://www.instagram.com/zo_interior.co/',
+  instagramConfirmed: true,
 
   // Set to a live endpoint (e.g. "https://formspree.io/f/xxxxxxx") when ready.
   formEndpoint: null,
