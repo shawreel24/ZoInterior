@@ -159,8 +159,9 @@ export function AdminPage({ onBack }: AdminPageProps) {
               Admin Login
             </h1>
             <p className="text-sm text-[#5C5750] mb-7">
-              Sign in with your Supabase admin account to view and manage client
-              enquiries.
+              Sign in with your Supabase admin credentials (created in Supabase
+              Dashboard &rarr; Authentication &rarr; Users) to view and manage
+              client enquiries.
             </p>
 
             <form onSubmit={handleLogin} className="space-y-5">

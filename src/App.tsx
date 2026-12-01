@@ -3,6 +3,7 @@ import { About } from './components/About';
 import { AdminPage } from './components/AdminPage';
 import { ConsultationPage } from './components/ConsultationPage';
 import { Contact, EnquiryProjectType } from './components/Contact';
+import { DeveloperPage } from './components/DeveloperPage';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -11,7 +12,7 @@ import { ServicesPage } from './components/ServicesPage';
 import { ServicesRates } from './components/ServicesRates';
 import { ProjectCategory } from './data/projects';
 
-type ActivePage = 'home' | 'services' | 'consultation' | 'admin';
+type ActivePage = 'home' | 'services' | 'consultation' | 'admin' | 'developer';
 
 export function App() {
   const [activePage, setActivePage] = useState<ActivePage>('home');
@@ -68,6 +69,10 @@ export function App() {
     return <AdminPage onBack={() => navigateTo('home')} />;
   }
 
+  if (activePage === 'developer') {
+    return <DeveloperPage onBack={() => navigateTo('home')} />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#22201E]">
       <Header />
@@ -84,7 +89,10 @@ export function App() {
           prefillMessage={enquiryPrefill.message}
         />
       </main>
-      <Footer onOpenAdminPage={() => navigateTo('admin')} />
+      <Footer
+        onOpenAdminPage={() => navigateTo('admin')}
+        onOpenDeveloperPage={() => navigateTo('developer')}
+      />
     </div>
   );
 }

@@ -4,9 +4,13 @@ import { NAV_ITEMS } from './Header';
 
 interface FooterProps {
   onOpenAdminPage: () => void;
+  onOpenDeveloperPage: () => void;
 }
 
-export function Footer({ onOpenAdminPage }: FooterProps) {
+export function Footer({
+  onOpenAdminPage,
+  onOpenDeveloperPage,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => {
@@ -18,7 +22,7 @@ export function Footer({ onOpenAdminPage }: FooterProps) {
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#E2DDD4]">
           {/* Brand Summary */}
-          <div className="md:col-span-4">
+          <div className="md:col-span-5">
             <p className="font-serif text-xl tracking-[0.06em] text-[#22201E] mb-3">
               {CONTACT_CONFIG.studioName}
             </p>
@@ -33,7 +37,7 @@ export function Footer({ onOpenAdminPage }: FooterProps) {
           </div>
 
           {/* Quick Navigation */}
-          <div className="md:col-span-2">
+          <div className="md:col-span-3">
             <p className="text-[11px] tracking-[0.2em] uppercase text-[#22201E] mb-4">
               Navigation
             </p>
@@ -49,19 +53,34 @@ export function Footer({ onOpenAdminPage }: FooterProps) {
                 </li>
               ))}
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenAdminPage}
-                  className="text-xs tracking-[0.16em] uppercase text-[#7A6F61] hover:text-[#22201E] transition-colors cursor-pointer"
+                <a
+                  href="#developer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenDeveloperPage();
+                  }}
+                  className="text-xs tracking-[0.16em] uppercase text-[#7A6F61] hover:text-[#22201E] underline underline-offset-4 transition-colors"
+                >
+                  DEVELOPER
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#admin"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenAdminPage();
+                  }}
+                  className="text-xs tracking-[0.16em] uppercase text-[#7A6F61] hover:text-[#22201E] transition-colors"
                 >
                   ADMIN LOGIN
-                </button>
+                </a>
               </li>
             </ul>
           </div>
 
           {/* Contact Summary */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <p className="text-[11px] tracking-[0.2em] uppercase text-[#22201E] mb-4">
               Studio Details
             </p>
@@ -102,28 +121,6 @@ export function Footer({ onOpenAdminPage }: FooterProps) {
                   <span className="text-xs text-[#7A6F61]">(unconfirmed)</span>
                 </p>
               )}
-            </div>
-          </div>
-
-          {/* Developer Credit & WhatsApp */}
-          <div className="md:col-span-3">
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#22201E] mb-4">
-              Developer
-            </p>
-            <div className="space-y-2 text-sm">
-              <p className="text-[#22201E] font-medium">
-                Isak Roluahpuia and Team
-              </p>
-              <p>
-                <a
-                  href="https://wa.me/918119947383"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block underline underline-offset-4 text-[#5C5750] hover:text-[#22201E] transition-colors"
-                >
-                  Contact Me on WhatsApp (8119947383)
-                </a>
-              </p>
             </div>
           </div>
         </div>
