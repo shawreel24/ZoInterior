@@ -18,3 +18,19 @@ export interface EnquiryRecord {
   message: string;
   status: string;
 }
+
+export interface ConsultationRecord {
+  id: string;
+  created_at: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  location: string;
+  preferred_date: string | null;
+  notes: string | null;
+  base_amount_inr: number;
+  gateway_fee_inr: number;
+  total_amount_inr: number;
+  razorpay_payment_id: string;
+  status: string;
+}

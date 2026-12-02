@@ -20,8 +20,9 @@ export const CONSULTATION_TOTAL_INR =
 
 export const PAYMENT_CONFIG = {
   /**
-   * Set your Razorpay Key ID here to enable live checkout.
+   * Razorpay Key ID (Test Mode).
+   * Note: Never place your Razorpay Secret Key in client-side code.
    */
-  razorpayKeyId: '' as string,
+  razorpayKeyId: 'rzp_test_U76gawbmRZsRAh',
   currency: 'INR',
 };

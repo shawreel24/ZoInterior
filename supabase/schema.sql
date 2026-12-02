@@ -66,3 +66,10 @@ create policy "Allow authenticated read on consultations"
   for select
   to authenticated
   using (true);
+
+create policy "Allow authenticated update on consultations"
+  on public.consultations
+  for update
+  to authenticated
+  using (true)
+  with check (true);
