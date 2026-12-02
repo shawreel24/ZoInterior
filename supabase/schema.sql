@@ -37,6 +37,12 @@ create policy "Allow authenticated update on enquiries"
   using (true)
   with check (true);
 
+create policy "Allow authenticated delete on enquiries"
+  on public.enquiries
+  for delete
+  to authenticated
+  using (true);
+
 create table if not exists public.consultations (
   id uuid default gen_random_uuid() primary key,
   created_at timestamptz default now() not null,
@@ -73,3 +79,9 @@ create policy "Allow authenticated update on consultations"
   to authenticated
   using (true)
   with check (true);
+
+create policy "Allow authenticated delete on consultations"
+  on public.consultations
+  for delete
+  to authenticated
+  using (true);

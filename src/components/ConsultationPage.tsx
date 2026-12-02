@@ -54,6 +54,15 @@ declare global {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function getTomorrowDateString(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if (window.Razorpay) {
@@ -85,6 +94,8 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
     | { type: 'success'; paymentId: string }
   >({ type: 'idle' });
 
+  const minVisitDate = getTomorrowDateString();
+
   const validate = () => {
     const next: Record<string, string> = {};
     if (!fullName.trim()) next.fullName = 'Please enter your full name.';
@@ -95,6 +106,10 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
     }
     if (!phone.trim()) next.phone = 'Please enter your phone number.';
     if (!location.trim()) next.location = 'Please enter the site location.';
+    if (preferredDate && preferredDate < minVisitDate) {
+      next.preferredDate =
+        'Please select a future date (from tomorrow onwards).';
+    }
     return next;
   };
 
@@ -415,10 +430,16 @@ export function ConsultationPage({ onBack }: ConsultationPageProps) {
                   <input
                     id="c-date"
                     type="date"
+                    min={minVisitDate}
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
                     className={inputClass}
                   />
+                  {errors.preferredDate && (
+                    <p className="mt-1 text-xs text-[#9B3B3B]">
+                      {errors.preferredDate}
+                    </p>
+                  )}
                 </div>
 
                 <div>

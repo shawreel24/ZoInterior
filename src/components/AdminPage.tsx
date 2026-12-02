@@ -6,6 +6,7 @@ import {
   Loader2,
   LogOut,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import {
   ConsultationRecord,
@@ -36,6 +37,14 @@ export function AdminPage({ onBack }: AdminPageProps) {
   const [bookings, setBookings] = useState<ConsultationRecord[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
+
+  // Delete confirmation modal state
+  const [deleteTarget, setDeleteTarget] = useState<{
+    type: 'enquiry' | 'booking';
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoadingData(true);
@@ -150,6 +159,32 @@ export function AdminPage({ onBack }: AdminPageProps) {
         )
       );
     }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setFetchError(null);
+
+    const table =
+      deleteTarget.type === 'booking' ? 'consultations' : 'enquiries';
+    const { error } = await supabase
+      .from(table)
+      .delete()
+      .eq('id', deleteTarget.id);
+
+    if (error) {
+      setFetchError(`Could not delete record: ${error.message}`);
+    } else if (deleteTarget.type === 'booking') {
+      setBookings((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+    } else {
+      setEnquiries((prev) =>
+        prev.filter((item) => item.id !== deleteTarget.id)
+      );
+    }
+
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
   return (
@@ -402,6 +437,20 @@ export function AdminPage({ onBack }: AdminPageProps) {
                               <option value="reviewed">Reviewed</option>
                               <option value="contacted">Contacted</option>
                             </select>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  type: 'enquiry',
+                                  id: item.id,
+                                  name: item.full_name,
+                                })
+                              }
+                              aria-label={`Delete enquiry from ${item.full_name}`}
+                              className="p-2 text-[#7A6F61] hover:text-[#9B3B3B] border border-[#D8D0C5] hover:border-[#9B3B3B] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
@@ -490,6 +539,20 @@ export function AdminPage({ onBack }: AdminPageProps) {
                               <option value="scheduled">Scheduled</option>
                               <option value="completed">Completed</option>
                             </select>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  type: 'booking',
+                                  id: booking.id,
+                                  name: booking.full_name,
+                                })
+                              }
+                              aria-label={`Delete booking for ${booking.full_name}`}
+                              className="p-2 text-[#7A6F61] hover:text-[#9B3B3B] border border-[#D8D0C5] hover:border-[#9B3B3B] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
@@ -557,6 +620,69 @@ export function AdminPage({ onBack }: AdminPageProps) {
           </div>
         )}
       </main>
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#22201E]/70 backdrop-blur-xs p-4"
+          onClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-md bg-[#F6F4EF] border border-[#D8D0C5] p-7 sm:p-8 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-[11px] tracking-[0.2em] uppercase text-[#9B3B3B] mb-2">
+              Confirm Deletion
+            </p>
+            <h2
+              id="delete-modal-title"
+              className="font-serif text-2xl text-[#22201E] mb-3"
+            >
+              Delete{' '}
+              {deleteTarget.type === 'booking'
+                ? 'Consultation Booking'
+                : 'Client Enquiry'}
+              ?
+            </h2>
+            <p className="text-sm leading-relaxed text-[#5C5750] mb-6">
+              Are you sure you want to permanently delete the record for{' '}
+              <strong className="font-medium text-[#22201E]">
+                {deleteTarget.name}
+              </strong>
+              ? This action cannot be undone.
+            </p>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-5 py-2.5 text-[11px] tracking-[0.18em] uppercase text-[#5C5750] hover:text-[#22201E] border border-[#D8D0C5] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="inline-flex items-center gap-2 bg-[#9B3B3B] hover:bg-[#7F2E2E] disabled:opacity-60 text-[#FAF9F6] text-[11px] tracking-[0.18em] uppercase px-5 py-2.5 transition-colors cursor-pointer"
+              >
+                {deleting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <span>Confirm Delete</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
