@@ -23,6 +23,6 @@ export const PAYMENT_CONFIG = {
    * Razorpay Key ID (Test Mode).
    * Note: Never place your Razorpay Secret Key in client-side code.
    */
-  razorpayKeyId: 'rzp_test_U76gawbmRZsRAh',
+  razorpayKeyId: 'rzp_test_U91GOaxjCEBvPH',
   currency: 'INR',
 };
